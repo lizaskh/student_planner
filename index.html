@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}StudyFlow | Dashboard{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div><p class="eyebrow">STUDENT DASHBOARD</p><h1>Make room for <em>great work.</em></h1>
+  <p class="muted">Plan assignments, track progress, and stay ahead of deadlines.</p></div>
+  <div class="date-pill">Today · {{ today }}</div>
+</section>
+
+<section class="stats">
+  <div class="stat-card"><span>Total tasks</span><strong>{{ stats.total }}</strong><small>Everything on your list</small></div>
+  <div class="stat-card"><span>To do</span><strong>{{ stats.pending }}</strong><small>Ready when you are</small></div>
+  <div class="stat-card"><span>In progress</span><strong>{{ stats.progress }}</strong><small>Keep the momentum</small></div>
+  <div class="stat-card"><span>Completed</span><strong>{{ stats.completed }}</strong><small>Look at you go ✨</small></div>
+</section>
+
+<div class="layout">
+  <section class="panel add-panel">
+    <div class="section-heading"><div><p class="eyebrow">QUICK CAPTURE</p><h2>Add a task</h2></div><span class="plus">＋</span></div>
+    <form action="{{ url_for('add_task') }}" method="post" class="task-form">
+      <label>Task title *<input name="title" maxlength="100" placeholder="e.g. Prepare networking presentation" required></label>
+      <label>Subject<input name="subject" maxlength="60" placeholder="e.g. Computer Networks"></label>
+      <label>Description<textarea name="description" maxlength="500" rows="3" placeholder="Add a few helpful details..."></textarea></label>
+      <div class="form-row">
+        <label>Due date<input type="date" name="due_date"></label>
+        <label>Priority<select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></label>
+      </div>
+      <button class="primary-btn" type="submit">＋ Add to my planner</button>
+    </form>
+    <p class="hint">Tip: break large assignments into smaller tasks.</p>
+  </section>
+
+  <section class="panel tasks-panel">
+    <div class="section-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>My tasks <span class="count">{{ tasks|length }}</span></h2></div></div>
+    {% if tasks %}
+      <div class="task-list">
+      {% for task in tasks %}
+        <article class="task-item">
+          <div class="task-main">
+            <div class="task-title-line"><h3 class="{% if task.status == 'Completed' %}done{% endif %}">{{ task.title }}</h3>
+              <span class="priority {{ task.priority|lower }}">{{ task.priority }}</span></div>
+            <p class="task-meta">{{ task.subject or 'General' }} · {% if task.due_date %}Due {{ task.due_date }}{% else %}No due date{% endif %}</p>
+            {% if task.description %}<p class="description">{{ task.description }}</p>{% endif %}
+            <div class="task-actions">
+              <form method="post" action="{{ url_for('update_status', task_id=task.id) }}" class="inline-form">
+                <select name="status" aria-label="Task status" onchange="this.form.submit()">
+                  {% for status in ['Pending', 'In Progress', 'Completed'] %}
+                  <option value="{{ status }}" {% if task.status == status %}selected{% endif %}>{{ status }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+              <a class="text-link" href="{{ url_for('edit_task', task_id=task.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task?')">
+                <button class="delete-link" type="submit">Delete</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty"><div class="empty-icon">✧</div><h3>Your planner is clear</h3><p>Add your first task to get started.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

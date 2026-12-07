@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Edit task | StudyFlow{% endblock %}
+{% block content %}
+<div class="edit-wrap panel">
+  <a class="back-link" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+  <p class="eyebrow">MAKE AN UPDATE</p><h1>Edit task</h1>
+  <form method="post" class="task-form">
+    <label>Task title *<input name="title" maxlength="100" value="{{ task.title }}" required></label>
+    <label>Subject<input name="subject" maxlength="60" value="{{ task.subject }}"></label>
+    <label>Description<textarea name="description" maxlength="500" rows="4">{{ task.description }}</textarea></label>
+    <div class="form-row">
+      <label>Due date<input type="date" name="due_date" value="{{ task.due_date or '' }}"></label>
+      <label>Priority<select name="priority">{% for p in ['Low','Medium','High'] %}<option {% if task.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+    </div>
+    <button class="primary-btn" type="submit">Save changes</button>
+  </form>
+</div>
+{% endblock %}
